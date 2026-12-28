@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1416">
+  <meta name="color-scheme" content="dark">
+  <title>科目三 · 灯光模拟练习</title>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Material 3 dark scheme — teal seed, tonal surfaces */
+      --md-primary: #86d7ea;
+      --md-on-primary: #00363f;
+      --md-primary-container: #0e4853;
+      --md-on-primary-container: #b8eaf5;
+      --md-secondary: #82d9c1;
+      --md-on-secondary: #00382c;
+      --md-secondary-container: #155343;
+      --md-on-secondary-container: #a0f2da;
+      --md-tertiary: #ffb86b;
+      --md-on-tertiary: #4a2800;
+      --md-tertiary-container: #6b3f00;
+      --md-on-tertiary-container: #ffdcba;
+      --md-error: #ffb4ab;
+      --md-on-error: #690005;
+      --md-error-container: #93000a;
+      --md-on-error-container: #ffdad6;
+
+      --md-surface: #0f1416;
+      --md-surface-container-lowest: #0a0f11;
+      --md-surface-container-low: #171c1e;
+      --md-surface-container: #1b2123;
+      --md-surface-container-high: #252b2d;
+      --md-surface-container-highest: #303638;
+      --md-on-surface: #dee3e5;
+      --md-on-surface-variant: #bec8ca;
+      --md-outline: #889294;
+      --md-outline-variant: #3f484a;
+
+      --font-sans: "Roboto", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --font-mono: "Roboto Mono", "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+
+      --shape-xs: 12px;
+      --shape-sm: 16px;
+      --shape-md: 20px;
+      --shape-lg: 28px;
+      --shape-xl: 36px;
+      --shape-full: 999px;
+
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+      --dur-fast: 150ms;
+      --dur: 250ms;
+      --dur-slow: 420ms;
+
+      --shell-max-width: 980px;
+      --panel-padding: clamp(14px, 1.7vw, 20px);
+      --zone-side-padding: clamp(16px, 3.4vw, 46px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      background:
+        radial-gradient(900px 620px at 50% -18%, rgba(134, 215, 234, 0.085), transparent 64%),
+        var(--md-surface);
+      color: var(--md-on-surface);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: default;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .icon {
+      display: block;
+      width: 1.15em;
+      height: 1.15em;
+      flex: none;
+      fill: currentColor;
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 1.4vw, 16px);
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: clamp(14px, 2.4vw, 28px);
+    }
+
+    /* The outer console */
+    .shell {
+      width: min(100%, var(--shell-max-width));
+      overflow: hidden;
+      background: var(--md-surface-container-low);
+      border: 1px solid color-mix(in srgb, var(--md-outline-variant) 78%, transparent);
+      border-radius: clamp(30px, 4.6vw, 44px);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.32),
+        0 12px 32px rgba(0, 0, 0, 0.24);
+    }
+
+    .zone + .zone {
+      border-top: 1px solid color-mix(in srgb, var(--md-outline-variant) 68%, transparent);
+    }
+
+    /* Material 3 state layers */
+    .has-ripple {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .ripple {
+      position: absolute;
+      z-index: 5;
+      border-radius: 50%;
+      height: auto;
+      aspect-ratio: 1;
+      background: currentColor;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0);
+      animation: ripple 560ms var(--ease) forwards;
+    }
+
+    @keyframes ripple {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0.2;
+      }
+      70% {
+        opacity: 0.12;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0;
+      }
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--md-primary);
+      outline-offset: 3px;
+    }
+
+    /* ============ Top zone ============ */
+    .top-zone {
+      padding: clamp(16px, 2vw, 24px) var(--zone-side-padding) clamp(14px, 1.8vw, 22px);
+    }
+
+    .top-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: clamp(12px, 2vw, 22px);
+      align-items: stretch;
+    }
+
+    .start-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.2vw, 12px);
+      min-height: clamp(68px, 7.6vw, 84px);
+      padding: 14px clamp(12px, 2.2vw, 24px);
+      border: 0;
+      border-radius: var(--shape-full);
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-size: clamp(18px, 2vw, 21px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.28),
+        0 4px 12px rgba(0, 0, 0, 0.18);
+      transition:
+        transform var(--dur-fast) var(--ease),
+        box-shadow var(--dur) var(--ease),
+        filter var(--dur) var(--ease),
+        background-color var(--dur) var(--ease),
+        color var(--dur) var(--ease),
+        opacity var(--dur) var(--ease);
+    }
+
+    .start-btn:not(:disabled):hover {
+      filter: brightness(1.06);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .start-btn:not(:disabled):active {
+      transform: scale(0.985);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+
+    .start-btn:disabled {
+      opacity: 1;
+      background: var(--md-surface-container-highest);
+      color: var(--md-on-surface-variant);
+      box-shadow: none;
+    }
+
+    .start-icon {
+      display: grid;
+      place-items: center;
+      width: 1.15em;
+      height: 1.15em;
+      flex: none;
+    }
+
+    .start-play-icon {
+      width: 100%;
+      height: 100%;
+    }
+
+    .start-running-dot {
+      display: none;
+      width: 0.42em;
+      height: 0.42em;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 40%, transparent);
+      animation: runningPulse 1.5s var(--ease) infinite;
+    }
+
+    .start-btn.is-running .start-play-icon {
+      display: none;
+    }
+
+    .start-btn.is-running .start-running-dot {
+      display: block;
+    }
+
+    @keyframes runningPulse {
+      0%,
+      100% {
+        opacity: 0.45;
+        transform: scale(0.86);
+        box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 26%, transparent);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 7px color-mix(in srgb, currentColor 0%, transparent);
+      }
+    }
+
+    .countdown-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      min-height: clamp(68px, 7.6vw, 84px);
+      padding: 10px clamp(16px, 2.1vw, 24px) 14px;
+      overflow: hidden;
+      border-radius: var(--shape-lg);
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    .countdown-panel[data-state="done"] {
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
+    }
+
+    .countdown-panel.is-urgent {
+      background: var(--md-tertiary-container);
+      color: var(--md-on-tertiary-container);
+    }
+
+    .countdown-panel.is-urgent .countdown-track {
+      background: color-mix(in srgb, var(--md-on-tertiary-container) 22%, transparent);
+    }
+
+    .countdown-panel.is-urgent .countdown-track span {
+      background: var(--md-tertiary);
+    }
+
+    .countdown-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .countdown-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: clamp(10px, 1.1vw, 12px);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .countdown-label .icon {
+      width: 1.05em;
+      height: 1.05em;
+      opacity: 0.85;
+    }
+
+    .countdown-caption {
+      font-size: clamp(10px, 1.05vw, 12px);
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0.82;
+    }
+
+    .countdown-value {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    #countValue {
+      font-size: clamp(28px, 3.1vw, 36px);
+    }
+
+    .countdown-unit {
+      font-family: var(--font-sans);
+      font-size: clamp(11px, 1.25vw, 14px);
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    .countdown-track {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 5px;
+      background: color-mix(in srgb, var(--md-on-secondary-container) 18%, transparent);
+    }
+
+    .countdown-track span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--md-secondary);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: background-color var(--dur) var(--ease);
+      will-change: transform;
+    }
+
+    .display-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(150px, 0.9fr);
+      gap: clamp(12px, 2vw, 20px);
+      margin-top: clamp(12px, 1.5vw, 18px);
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: clamp(116px, 11.8vw, 132px);
+      padding: var(--panel-padding) clamp(16px, 2.3vw, 26px);
+      overflow: hidden;
+      border-radius: var(--shape-lg);
+      color: var(--md-on-surface);
+      background: var(--md-surface-container-high);
+      transition: box-shadow var(--dur) var(--ease);
+    }
+
+    .voice-panel,
+    .log-panel {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(420px 160px at 8% -20%, rgba(255, 255, 255, 0.09), transparent 70%);
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 22px;
+    }
+
+    .micro-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: color-mix(in srgb, currentColor 82%, transparent);
+      font-size: clamp(10px, 1.05vw, 12px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .micro-label .icon {
+      width: 1.15em;
+      height: 1.15em;
+    }
+
+    .micro-note {
+      overflow: hidden;
+      color: color-mix(in srgb, currentColor 74%, transparent);
+      font-size: clamp(10px, 1vw, 11.5px);
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .progress-chip {
+      flex: none;
+      padding: 3px 9px;
+      border-radius: var(--shape-full);
+      background: color-mix(in srgb, currentColor 12%, transparent);
+      color: inherit;
+      font-size: clamp(10px, 1.05vw, 12px);
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .voice-content {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: clamp(12px, 1.9vw, 20px);
+      padding-top: 2px;
+    }
+
+    .voice-visual {
+      display: flex;
+      flex: 0 0 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 44px;
+      height: 42px;
+      color: var(--md-primary);
+    }
+
+    .voice-visual span {
+      display: block;
+      width: 4px;
+      height: 30px;
+      border-radius: 99px;
+      background: currentColor;
+      transform: scaleY(0.28);
+      opacity: 0.55;
+      transform-origin: center;
+      transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+    }
+
+    .voice-visual span:nth-child(1) {
+      height: 16px;
+      transform: scaleY(0.5);
+    }
+
+    .voice-visual span:nth-child(2) {
+      height: 26px;
+      transform: scaleY(0.45);
+    }
+
+    .voice-visual span:nth-child(3) {
+      height: 36px;
+      transform: scaleY(0.4);
+    }
+
+    .voice-visual span:nth-child(4) {
+      height: 24px;
+      transform: scaleY(0.5);
+    }
+
+    .voice-visual span:nth-child(5) {
+      height: 15px;
+      transform: scaleY(0.5);
+    }
+
+    .voice-panel[data-state="announcing"] .voice-visual span {
+      opacity: 1;
+      animation: voiceWave 640ms var(--ease) infinite alternate;
+    }
+
+    .voice-panel[data-state="announcing"] .voice-visual span:nth-child(2) {
+      animation-delay: -420ms;
+    }
+
+    .voice-panel[data-state="announcing"] .voice-visual span:nth-child(3) {
+      animation-delay: -260ms;
+    }
+
+    .voice-panel[data-state="announcing"] .voice-visual span:nth-child(4) {
+      animation-delay: -540ms;
+    }
+
+    .voice-panel[data-state="announcing"] .voice-visual span:nth-child(5) {
+      animation-delay: -120ms;
+    }
+
+    @keyframes voiceWave {
+      from {
+        transform: scaleY(0.28);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    .voice-panel[data-state="active"] .voice-visual span {
+      opacity: 0.8;
+    }
+
+    .voice-panel[data-state="correct"] .voice-visual,
+    .voice-panel[data-state="wrong"] .voice-visual {
+      opacity: 0.55;
+    }
+
+    .voice-copy {
+      min-width: 0;
+    }
+
+    .voice-main {
+      font-size: clamp(17px, 1.8vw, 20px);
+      font-weight: 600;
+      line-height: 1.36;
+      letter-spacing: 0.005em;
+      overflow-wrap: anywhere;
+    }
+
+    .voice-sub {
+      margin-top: 5px;
+      color: color-mix(in srgb, currentColor 82%, transparent);
+      font-size: clamp(12px, 1.2vw, 13px);
+      font-weight: 400;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .result-panel[data-result="correct"] {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-secondary) 40%, transparent);
+    }
+
+    .result-panel[data-result="wrong"] {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-error) 42%, transparent);
+    }
+
+    .result-status {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: clamp(10px, 1.3vw, 14px);
+      padding-top: 4px;
+    }
+
+    .result-icon {
+      display: grid;
+      flex: 0 0 clamp(38px, 4.2vw, 46px);
+      place-items: center;
+      width: clamp(38px, 4.2vw, 46px);
+      height: clamp(38px, 4.2vw, 46px);
+      border-radius: 50%;
+      background: var(--md-surface-container-highest);
+      color: var(--md-on-surface-variant);
+      transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    .result-icon .icon {
+      width: 55%;
+      height: 55%;
+    }
+
+    .result-panel[data-result="pending"] .result-icon {
+      color: var(--md-primary);
+    }
+
+    .result-panel[data-result="correct"] .result-icon {
+      background: var(--md-secondary-container);
+      color: var(--md-secondary);
+    }
+
+    .result-panel[data-result="wrong"] .result-icon {
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+    }
+
+    .result-copy {
+      min-width: 0;
+    }
+
+    .result-main {
+      font-size: clamp(17px, 1.9vw, 21px);
+      font-weight: 600;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .result-sub {
+      margin-top: 3px;
+      color: var(--md-on-surface-variant);
+      font-size: clamp(11px, 1.2vw, 13px);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .result-panel .micro-label {
+      color: var(--md-on-surface-variant);
+    }
+
+    /* ============ Middle control zone ============ */
+    .middle-zone {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(94px, 0.96fr) minmax(86px, 0.84fr);
+      align-items: center;
+      justify-items: stretch;
+      gap: clamp(12px, 3.1vw, 42px);
+      padding: clamp(20px, 2.6vw, 32px) var(--zone-side-padding);
+    }
+
+    .control:disabled {
+      cursor: default;
+    }
+
+    .rotary {
+      --rotary-angle: -45deg;
+      position: relative;
+      display: block;
+      justify-self: center;
+      width: 100%;
+      max-width: 232px;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: rgba(255, 236, 212, 0.64);
+      cursor: pointer;
+      overflow: visible;
+      transition: opacity var(--dur) var(--ease);
+    }
+
+    .rotary[data-state="position"] {
+      --rotary-angle: 45deg;
+    }
+
+    .rotary[data-state="low"] {
+      --rotary-angle: 120deg;
+    }
+
+    /* Subtle tick ring on the panel around the knob; there is no filled base. */
+    .rotary::before {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      z-index: 0;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 214, 160, 0.24) 0deg 1.15deg,
+        transparent 1.15deg 15deg
+      );
+      -webkit-mask: radial-gradient(circle closest-side at 50% 50%, transparent 0 69%, #000 70% 81%, transparent 82%);
+      mask: radial-gradient(circle closest-side at 50% 50%, transparent 0 69%, #000 70% 81%, transparent 82%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .rotary-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 2;
+      width: 56%;
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 214, 160, 0.22);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 33% 27%, rgba(255, 240, 214, 0.34) 0, rgba(255, 240, 214, 0) 33%),
+        radial-gradient(circle at 68% 80%, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) 58%),
+        linear-gradient(145deg, #a86a22 0%, #73440d 46%, #3a1f00 100%);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 238, 208, 0.28),
+        inset 0 -10px 18px rgba(0, 0, 0, 0.4),
+        0 2px 4px rgba(0, 0, 0, 0.36),
+        0 14px 24px rgba(0, 0, 0, 0.32);
+      transform: translate(-50%, -50%);
+      transition:
+        filter var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease),
+        transform var(--dur-fast) var(--ease);
+      pointer-events: none;
+    }
+
+    /* Knurled grip around the knob rim. */
+    .rotary-knob::before {
+      content: "";
+      position: absolute;
+      inset: 4%;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 222, 175, 0.34) 0deg 1.4deg,
+        transparent 1.4deg 12deg
+      );
+      -webkit-mask: radial-gradient(circle closest-side at 50% 50%, transparent 0 80%, #000 81% 94%, transparent 95%);
+      mask: radial-gradient(circle closest-side at 50% 50%, transparent 0 80%, #000 81% 94%, transparent 95%);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .rotary-knob::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 2;
+      width: 17%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #c58838, #6d420f 60%, #3a2000);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 231, 194, 0.3),
+        0 2px 3px rgba(0, 0, 0, 0.35);
+      transform: translate(-50%, -50%);
+    }
+
+    .rotary-knob-mark {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: 50%;
+      transform: rotate(var(--rotary-angle));
+      transition: transform var(--dur) var(--ease);
+    }
+
+    .rotary-knob-mark::before {
+      content: "";
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      width: 4px;
+      height: 40%;
+      border-radius: 99px;
+      background: linear-gradient(to bottom, #ffd9a3 0%, var(--md-tertiary) 50%, rgba(255, 184, 107, 0.1) 100%);
+      box-shadow: 0 0 10px rgba(255, 184, 107, 0.35);
+      transform: translateX(-50%);
+    }
+
+    .rotary:not(:disabled):hover .rotary-knob {
+      filter: brightness(1.07);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 238, 208, 0.3),
+        inset 0 -10px 18px rgba(0, 0, 0, 0.4),
+        0 3px 6px rgba(0, 0, 0, 0.4),
+        0 16px 28px rgba(0, 0, 0, 0.34);
+    }
+
+    .rotary:not(:disabled):hover .rotary-label:not(.is-active) {
+      color: rgba(255, 239, 218, 0.86);
+    }
+
+    .rotary:not(:disabled):active .rotary-knob {
+      transform: translate(-50%, -50%) scale(0.97);
+    }
+
+    .rotary-label {
+      position: absolute;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(4px, 0.55vw, 7px) clamp(8px, 1vw, 12px);
+      border: 1px solid transparent;
+      border-radius: var(--shape-full);
+      background: transparent;
+      color: rgba(255, 236, 212, 0.76);
+      font-size: clamp(10.5px, 1.1vw, 14px);
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      transition:
+        color var(--dur) var(--ease),
+        background-color var(--dur) var(--ease),
+        border-color var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease),
+        transform var(--dur) var(--ease);
+      pointer-events: none;
+    }
+
+    .rotary-label--off {
+      top: 20.1%;
+      left: 20.1%;
+    }
+
+    .rotary-label--position {
+      top: 20.1%;
+      left: 79.9%;
+    }
+
+    .rotary-label--low {
+      top: 72.2%;
+      left: 88.4%;
+    }
+
+    .rotary-label.is-active {
+      border-color: rgba(255, 224, 186, 0.4);
+      background: var(--md-tertiary);
+      color: var(--md-on-tertiary);
+      font-weight: 700;
+      box-shadow:
+        0 0 0 3px rgba(255, 184, 107, 0.12),
+        0 4px 8px rgba(0, 0, 0, 0.3);
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .center-switches {
+      display: flex;
+      flex-direction: column;
+      justify-self: center;
+      gap: clamp(14px, 2.2vw, 24px);
+      width: 100%;
+      max-width: 208px;
+    }
+
+    .pill-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      min-height: clamp(64px, 7.2vw, 84px);
+      padding: 10px clamp(12px, 1.8vw, 22px);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--shape-full);
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
+      cursor: pointer;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.26),
+        0 3px 8px rgba(0, 0, 0, 0.12);
+      transition:
+        background-color var(--dur) var(--ease),
+        color var(--dur) var(--ease),
+        border-color var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease),
+        transform var(--dur-fast) var(--ease),
+        filter var(--dur) var(--ease),
+        opacity var(--dur) var(--ease);
+    }
+
+    .pill-btn:not(:disabled):hover {
+      filter: brightness(1.06);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.28),
+        0 6px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    .pill-btn:not(:disabled):active {
+      transform: scale(0.985);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      border-color: transparent;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.28),
+        0 5px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .pill-head {
+      font-size: clamp(14px, 1.55vw, 18px);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .pill-state {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.9em;
+      padding: 2px 9px;
+      border-radius: var(--shape-full);
+      background: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
+      color: var(--md-on-surface-variant);
+      font-size: clamp(10px, 1.15vw, 12px);
+      font-weight: 600;
+      line-height: 1.45;
+      transition:
+        background-color var(--dur) var(--ease),
+        color var(--dur) var(--ease);
+    }
+
+    .pill-btn[aria-pressed="true"] .pill-state {
+      background: color-mix(in srgb, var(--md-on-primary) 16%, transparent);
+      color: var(--md-on-primary);
+    }
+
+    .triangle-btn {
+      position: relative;
+      justify-self: center;
+      width: 100%;
+      max-width: 188px;
+      aspect-ratio: 200 / 176;
+      padding: 0;
+      border: 0;
+      border-radius: var(--shape-md);
+      background: transparent;
+      color: var(--md-on-error-container);
+      cursor: pointer;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
+      transition:
+        transform var(--dur-fast) var(--ease),
+        filter var(--dur) var(--ease),
+        color var(--dur) var(--ease),
+        opacity var(--dur) var(--ease);
+    }
+
+    .triangle-svg {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .triangle-svg path {
+      fill: var(--md-error-container);
+      transition: fill var(--dur) var(--ease);
+    }
+
+    .triangle-btn[aria-pressed="true"] {
+      color: var(--md-on-error);
+    }
+
+    .triangle-btn[aria-pressed="true"] .triangle-svg path {
+      fill: var(--md-error);
+    }
+
+    .triangle-btn:not(:disabled):hover {
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.32)) brightness(1.035);
+      transform: translateY(-1px);
+    }
+
+    .triangle-btn:not(:disabled):active {
+      transform: scale(0.985);
+    }
+
+    .triangle-btn:focus-visible {
+      outline-offset: 4px;
+    }
+
+    .triangle-inner {
+      position: absolute;
+      right: 0;
+      bottom: 11%;
+      left: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .triangle-title {
+      font-size: clamp(10px, 1.22vw, 13.5px);
+      font-weight: 600;
+      line-height: 1.16;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+
+    .triangle-state {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.4em;
+      padding: 1px 9px;
+      border-radius: var(--shape-full);
+      background: color-mix(in srgb, currentColor 12%, transparent);
+      font-size: clamp(11px, 1.4vw, 15px);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* ============ Bottom operation log ============ */
+    .bottom-zone {
+      padding: clamp(14px, 1.8vw, 22px) var(--zone-side-padding) clamp(16px, 2vw, 26px);
+    }
+
+    .log-panel {
+      min-height: clamp(86px, 9vw, 100px);
+      gap: 8px;
+    }
+
+    .log-text {
+      flex: 1;
+      color: color-mix(in srgb, currentColor 92%, transparent);
+      font-size: clamp(14px, 1.45vw, 16px);
+      font-weight: 500;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .log-text.is-empty {
+      color: color-mix(in srgb, currentColor 62%, transparent);
+      font-weight: 400;
+    }
+
+    .log-entry {
+      transition: color var(--dur) var(--ease);
+    }
+
+    .log-entry.is-latest {
+      color: var(--md-on-primary-container);
+      font-weight: 700;
+    }
+
+    .log-sep {
+      color: color-mix(in srgb, currentColor 48%, transparent);
+      user-select: none;
+    }
+
+    .log-truncated {
+      color: color-mix(in srgb, currentColor 50%, transparent);
+      user-select: none;
+    }
+
+    /* ============ Page support text ============ */
+    .page-hint {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(100%, var(--shell-max-width));
+      margin: 0;
+      padding: 0 clamp(6px, 1.6vw, 18px);
+      color: var(--md-on-surface-variant);
+      font-size: clamp(11px, 1.15vw, 12.5px);
+      font-weight: 400;
+      line-height: 1.65;
+      text-align: center;
+    }
+
+    .page-hint span {
+      display: block;
+    }
+
+    .page-hint strong {
+      color: color-mix(in srgb, var(--md-on-surface) 88%, transparent);
+      font-weight: 600;
+    }
+
+    /* ============ Result screen ============ */
+    .result-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: clamp(16px, 2.3vw, 24px);
+      width: min(100%, 590px);
+      height: clamp(560px, 86svh, 810px);
+      padding: clamp(28px, 4.6vw, 48px) clamp(20px, 4vw, 46px);
+      animation: resultIn var(--dur-slow) var(--ease) both;
+    }
+
+    @keyframes resultIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .result-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .result-kicker {
+      margin: 0;
+      color: var(--md-primary);
+      font-size: clamp(11px, 1.2vw, 13px);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+
+    .result-header h1 {
+      margin: 8px 0 2px;
+      color: var(--md-on-surface);
+      font-size: clamp(26px, 3.5vw, 34px);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.08em;
+    }
+
+    .latest-score {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    #latestScore {
+      color: var(--md-on-surface);
+      font-size: clamp(60px, 10vw, 88px);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+    }
+
+    .latest-total {
+      color: var(--md-on-surface-variant);
+      font-family: var(--font-sans);
+      font-size: clamp(16px, 2vw, 20px);
+      font-weight: 600;
+    }
+
+    .score-dots {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .score-dot {
+      display: block;
+      width: clamp(16px, 2.2vw, 22px);
+      height: 6px;
+      border-radius: var(--shape-full);
+      background: var(--md-surface-container-highest);
+      transition: background-color var(--dur) var(--ease);
+    }
+
+    .score-dot.is-filled {
+      background: var(--md-primary);
+    }
+
+    .result-note {
+      margin: 9px 0 0;
+      color: var(--md-on-surface-variant);
+      font-size: clamp(11px, 1.2vw, 13px);
+    }
+
+    .failure-display {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin-top: 14px;
+    }
+
+    .result-screen[data-outcome="failed"] .failure-display {
+      display: flex;
+    }
+
+    .result-screen[data-outcome="failed"] .latest-score,
+    .result-screen[data-outcome="failed"] .score-dots,
+    .result-screen[data-outcome="failed"] .result-note {
+      display: none;
+    }
+
+    .failure-icon {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+    }
+
+    .failure-icon .icon {
+      width: 55%;
+      height: 55%;
+    }
+
+    .failure-title {
+      color: var(--md-error);
+      font-size: clamp(24px, 3.2vw, 30px);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.06em;
+    }
+
+    .failure-reason {
+      margin: 2px 0 0;
+      color: var(--md-on-surface);
+      font-size: clamp(13px, 1.5vw, 15px);
+      font-weight: 500;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .failure-detail {
+      margin: 0;
+      color: var(--md-on-surface-variant);
+      font-size: clamp(11px, 1.2vw, 12.5px);
+      line-height: 1.5;
+    }
+
+    .history {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      gap: 8px;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 3px;
+      color: var(--md-on-surface-variant);
+      font-size: clamp(12px, 1.3vw, 13.5px);
+      font-weight: 600;
+    }
+
+    #historyCount {
+      color: color-mix(in srgb, var(--md-on-surface-variant) 70%, transparent);
+      font-weight: 500;
+    }
+
+    .history-list {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+      margin: 0;
+      padding: 2px;
+      overflow-y: auto;
+      list-style: none;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--md-outline) 50%, transparent) transparent;
+    }
+
+    .history-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .history-list::-webkit-scrollbar-thumb {
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--md-outline) 50%, transparent);
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: clamp(8px, 1vw, 11px) clamp(11px, 1.5vw, 16px);
+      border-radius: var(--shape-sm);
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
+      font-size: clamp(14px, 1.55vw, 16px);
+      transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+
+    .history-item.is-current {
+      background: var(--md-primary-container);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-primary) 46%, transparent);
+      color: var(--md-on-primary-container);
+    }
+
+    .history-rank {
+      flex: none;
+      min-width: 2em;
+      color: color-mix(in srgb, currentColor 80%, transparent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-score {
+      flex: none;
+      min-width: 3.1em;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-item[data-band="full"] .history-score {
+      color: var(--md-secondary);
+    }
+
+    .history-item[data-band="zero"] .history-score {
+      color: var(--md-error);
+    }
+
+    .history-item[data-band="failed"] .history-score {
+      color: var(--md-error);
+    }
+
+    .history-tag {
+      flex: none;
+      padding: 2px 8px;
+      border-radius: var(--shape-full);
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-size: clamp(9px, 1vw, 11px);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .history-time {
+      flex: none;
+      margin-left: auto;
+      color: color-mix(in srgb, currentColor 72%, transparent);
+      font-size: clamp(10px, 1.05vw, 11.5px);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .history-empty {
+      padding: 18px 12px;
+      color: var(--md-on-surface-variant);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .again-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      gap: 8px;
+      flex: none;
+      min-width: min(64%, 300px);
+      min-height: clamp(54px, 7vw, 62px);
+      margin-top: auto;
+      padding: 12px 28px;
+      border: 0;
+      border-radius: var(--shape-full);
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-size: clamp(17px, 2vw, 20px);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.28),
+        0 4px 12px rgba(0, 0, 0, 0.2);
+      transition:
+        transform var(--dur-fast) var(--ease),
+        box-shadow var(--dur) var(--ease),
+        filter var(--dur) var(--ease);
+    }
+
+    .again-btn:hover {
+      filter: brightness(1.06);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        0 8px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .again-btn:active {
+      transform: scale(0.985);
+    }
+
+    .again-btn .icon {
+      width: 1.15em;
+      height: 1.15em;
+    }
+
+    /* ============ Responsive ============ */
+    @media (max-width: 720px) {
+      .display-row {
+        grid-template-columns: minmax(0, 1.55fr) minmax(128px, 1fr);
+      }
+
+      .micro-note {
+        display: none;
+      }
+
+      .voice-visual {
+        flex-basis: 34px;
+        width: 34px;
+        gap: 3px;
+      }
+
+      .voice-visual span {
+        width: 3px;
+      }
+
+      .middle-zone {
+        gap: clamp(10px, 2.5vw, 18px);
+      }
+
+      .center-switches {
+        max-width: 180px;
+      }
+
+      .triangle-btn {
+        max-width: 160px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .shell {
+        border-radius: 28px;
+      }
+
+      .display-row {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        min-height: auto;
+      }
+
+      .voice-panel {
+        min-height: 126px;
+      }
+
+      .result-panel {
+        min-height: 92px;
+      }
+
+      .result-status {
+        padding-top: 0;
+      }
+
+      .result-screen {
+        height: calc(100svh - 24px);
+        min-height: 560px;
+        border-radius: 28px;
+      }
+
+      .start-btn,
+      .countdown-panel {
+        min-height: 78px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .middle-zone {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+          "knob triangle"
+          "switches switches";
+        gap: 22px 16px;
+        justify-items: center;
+      }
+
+      .rotary {
+        grid-area: knob;
+        width: min(100%, 178px);
+      }
+
+      .center-switches {
+        grid-area: switches;
+        flex-direction: row;
+        width: 100%;
+        max-width: 340px;
+        gap: 12px;
+      }
+
+      .pill-btn {
+        flex: 1;
+        min-height: 62px;
+      }
+
+      .triangle-btn {
+        grid-area: triangle;
+        width: min(100%, 142px);
+      }
+    }
+
+    @media (max-width: 380px) {
+      :root {
+        --panel-padding: 14px;
+        --zone-side-padding: 14px;
+      }
+
+      .top-row {
+        gap: 10px;
+      }
+
+      .start-btn {
+        gap: 6px;
+        padding-inline: 8px;
+        font-size: 17px;
+      }
+
+      .countdown-panel {
+        padding-inline: 12px;
+      }
+
+      .countdown-caption {
+        display: none;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .middle-zone {
+        padding-block: 22px;
+        gap: 8px;
+      }
+
+      .rotary-label {
+        padding: 5px 8px;
+      }
+    }
+
+    @media (max-height: 720px) and (min-width: 561px) {
+      .page {
+        justify-content: flex-start;
+      }
+
+      .top-zone {
+        padding-top: 20px;
+        padding-bottom: 18px;
+      }
+
+      .middle-zone {
+        padding-top: 22px;
+        padding-bottom: 22px;
+      }
+
+      .bottom-zone {
+        padding-top: 16px;
+        padding-bottom: 20px;
+      }
+
+      .card {
+        min-height: 118px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+
+      .ripple {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page" id="page" data-view="exam">
+    <main class="shell exam-screen" id="examScreen" aria-label="科目三灯光模拟考试">
+      <section class="zone top-zone">
+        <div class="top-row">
+          <button class="start-btn has-ripple" id="startBtn" type="button">
+            <span class="start-icon" aria-hidden="true">
+              <svg class="icon start-play-icon" viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+              <span class="start-running-dot"></span>
+            </span>
+            <span id="startLabel">开始考试</span>
+          </button>
+
+          <div class="countdown-panel" id="countdownPanel" data-state="idle" aria-label="数显读秒">
+            <div class="countdown-head">
+              <span class="countdown-label">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61z"/></svg>
+                数显读秒
+              </span>
+              <span class="countdown-caption" id="countCaption">等待开始</span>
+            </div>
+            <div class="countdown-value" role="timer" aria-live="off">
+              <span id="countValue">--</span>
+              <span class="countdown-unit" id="countUnit"></span>
+            </div>
+            <div class="countdown-track" aria-hidden="true"><span id="countBar"></span></div>
+          </div>
+        </div>
+
+        <div class="display-row">
+          <section class="card voice-panel" id="voicePanel" data-state="idle" aria-label="语音播报">
+            <div class="panel-head">
+              <span class="micro-label">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                <span id="voiceKicker">语音播报</span>
+              </span>
+              <span class="progress-chip" id="progressChip">共 5 题</span>
+            </div>
+            <div class="voice-content">
+              <div class="voice-visual" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="voice-copy" aria-live="polite">
+                <div class="voice-main" id="voiceMain">科目三灯光模拟</div>
+                <div class="voice-sub" id="voiceSub">随机抽取 5 题，每题限时 5 秒</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card result-panel" id="resultPanel" data-result="idle" aria-label="判定结果">
+            <div class="panel-head">
+              <span class="micro-label">判定结果</span>
+            </div>
+            <div class="result-status">
+              <span class="result-icon" id="resultIcon" aria-hidden="true"></span>
+              <div class="result-copy" aria-live="polite">
+                <div class="result-main" id="resultMain">等待开始</div>
+                <div class="result-sub" id="resultSub">操作对错会显示在这里</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="zone middle-zone" aria-label="灯光操作区">
+        <button class="rotary control" id="rotaryBtn" type="button" data-state="off" aria-label="灯光旋钮，当前关灯">
+          <span class="rotary-knob" aria-hidden="true">
+            <span class="rotary-knob-mark"></span>
+          </span>
+          <span class="rotary-label rotary-label--off is-active" data-rotary-label="off">关灯</span>
+          <span class="rotary-label rotary-label--position" data-rotary-label="position">示廓灯</span>
+          <span class="rotary-label rotary-label--low" data-rotary-label="low">近光灯</span>
+        </button>
+
+        <div class="center-switches">
+          <button class="pill-btn control has-ripple" id="highBtn" type="button" aria-pressed="false">
+            <span class="pill-head">远光灯</span>
+            <span class="pill-state" id="highState">关</span>
+          </button>
+          <button class="pill-btn control has-ripple" id="doubleFlashBtn" type="button" aria-pressed="false" aria-label="双闪，当前关，按两下，间隔至少 1 秒">
+            <span class="pill-head">双闪</span>
+            <span class="pill-state" id="doubleFlashState">关</span>
+          </button>
+        </div>
+
+        <button class="triangle-btn control" id="triangleBtn" type="button" aria-pressed="false" aria-label="三角指示灯，当前关">
+          <svg class="triangle-svg" viewBox="0 0 200 176" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M90 17 Q100 0 110 17 L193 149 Q203 171 178 171 H22 Q-3 171 7 149 Z"/>
+          </svg>
+          <span class="triangle-inner" aria-hidden="true">
+            <span class="triangle-title">三角<br>指示灯</span>
+            <span class="triangle-state" id="triangleState">关</span>
+          </span>
+        </button>
+      </section>
+
+      <section class="zone bottom-zone">
+        <section class="card log-panel" aria-label="当前操作">
+          <div class="panel-head">
+            <span class="micro-label">当前操作</span>
+            <span class="micro-note">记录你的每一次点击</span>
+          </div>
+          <div class="log-text is-empty" id="logText" aria-live="polite">点击上方灯光按钮，操作会记录在这里。</div>
+        </section>
+      </section>
+    </main>
+
+    <section class="shell result-screen" id="resultScreen" data-outcome="completed" aria-labelledby="resultTitle" hidden>
+      <header class="result-header">
+        <p class="result-kicker">科目三 · 灯光模拟</p>
+        <h1 id="resultTitle">考试成绩</h1>
+        <div class="latest-score" aria-label="本次得分">
+          <span id="latestScore">0</span>
+          <span class="latest-total">/ 5 分</span>
+        </div>
+        <div class="score-dots" id="scoreDots" aria-hidden="true"></div>
+        <p class="result-note" id="resultNote">共 5 题 · 每题 1 分</p>
+
+        <div class="failure-display" id="failureDisplay">
+          <span class="failure-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" focusable="false"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>
+          </span>
+          <div class="failure-title">未通过</div>
+          <p class="failure-reason" id="failureReason"></p>
+          <p class="failure-detail" id="failureDetail"></p>
+        </div>
+      </header>
+
+      <section class="history" aria-label="近20次成绩">
+        <div class="history-head">
+          <span>近 20 次成绩</span>
+          <span id="historyCount"></span>
+        </div>
+        <ol class="history-list" id="historyList"></ol>
+      </section>
+
+      <button class="again-btn has-ripple" id="againBtn" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        <span>再来一次。</span>
+      </button>
+    </section>
+
+    <p class="page-hint" id="pageHint">
+      <span><strong>旋钮循环</strong>：关灯 → 示廓灯 → 近光灯 → 示廓灯 → 关灯；<strong>远近光交替</strong>：在近光灯位置，双闪按钮间隔至少 1 秒按两下。</span>
+      <span><strong>规则</strong>：开考前「请开启前照灯」和随机 5 题后的「请关闭所有灯光」不计分，但 5 秒内未完成即考试失败；随机 5 题每题 1 分。</span>
+      <span><strong>操作</strong>：上一题是远光题时，下一题未关远光判错；点双闪可顺带复位，也可手动关。双闪需间隔至少 1 秒按两下，按完自动关闭；三角指示灯独立，临时停车需打开。语音由系统内置语音播报。</span>
+    </p>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const ROTARY_STATES = ['off', 'position', 'low', 'position'];
+      const ROTARY_LABELS = {
+        off: '关灯',
+        position: '示廓灯',
+        low: '近光灯'
+      };
+
+      const RANDOM_QUESTIONS = [
+        { id: 'sharp-turn', scenario: '夜间通过急弯', answer: '远近光交替', kind: 'alternate' },
+        { id: 'slope', scenario: '夜间通过坡道', answer: '远近光交替', kind: 'alternate' },
+        { id: 'bridge', scenario: '夜间通过拱桥', answer: '远近光交替', kind: 'alternate' },
+        { id: 'crosswalk', scenario: '夜间通过人行横道', answer: '远近光交替', kind: 'alternate' },
+        { id: 'unsignalized', scenario: '夜间通过没有交通信号灯控制的路口', answer: '远近光交替', kind: 'alternate' },
+        { id: 'overtake', scenario: '夜间超越前方车辆', answer: '远近光交替', kind: 'alternate' },
+        { id: 'follow', scenario: '夜间近距离跟车行驶', answer: '近光灯', kind: 'low' },
+        { id: 'meet', scenario: '夜间与机动车会车', answer: '近光灯', kind: 'low' },
+        { id: 'well-lit', scenario: '进入照明良好道路', answer: '近光灯', kind: 'low' },
+        { id: 'straight-through', scenario: '夜间直行通过路口', answer: '近光灯', kind: 'low' },
+        { id: 'signalized', scenario: '夜间通过有信号灯控制的路口', answer: '近光灯', kind: 'low' },
+        { id: 'poor-lit', scenario: '进入照明不良道路', answer: '远光灯', kind: 'high' },
+        { id: 'parking', scenario: '夜间在路边临时停车', answer: '示廓灯 + 三角指示灯', kind: 'parking' }
+      ];
+
+      const RANDOM_QUESTION_IDS = RANDOM_QUESTIONS.map((question) => question.id);
+      const RANDOM_QUESTION_BY_ID = new Map(RANDOM_QUESTIONS.map((question) => [question.id, question]));
+
+      const OPENING_STEP = {
+        type: 'opening',
+        id: 'opening',
+        scenario: '请开启前照灯',
+        answer: '开启前照灯',
+        kind: 'opening'
+      };
+
+      const CLOSING_STEP = {
+        type: 'closing',
+        id: 'closing',
+        scenario: '请关闭所有灯光',
+        answer: '关闭所有灯光',
+        kind: 'closing'
+      };
+
+      const EXAM_SIZE = 5;
+      const QUESTION_SECONDS = 5;
+      const FEEDBACK_MS = 2800;
+      const DOUBLE_FLASH_INTERVAL_MS = 1000;
+      const HISTORY_KEY = 'kemu3-light-sim-history-v1';
+      const DECK_KEY = 'kemu3-light-sim-deck-v1';
+      const HISTORY_LIMIT = 20;
+
+      const ICONS = {
+        radio: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z',
+        timer: 'M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61z',
+        check: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+        close: 'M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z'
+      };
+
+      const els = {
+        page: document.getElementById('page'),
+        examScreen: document.getElementById('examScreen'),
+        resultScreen: document.getElementById('resultScreen'),
+        resultTitle: document.getElementById('resultTitle'),
+        failureReason: document.getElementById('failureReason'),
+        failureDetail: document.getElementById('failureDetail'),
+        pageHint: document.getElementById('pageHint'),
+        startBtn: document.getElementById('startBtn'),
+        startLabel: document.getElementById('startLabel'),
+        countdownPanel: document.getElementById('countdownPanel'),
+        countValue: document.getElementById('countValue'),
+        countUnit: document.getElementById('countUnit'),
+        countCaption: document.getElementById('countCaption'),
+        countBar: document.getElementById('countBar'),
+        voicePanel: document.getElementById('voicePanel'),
+        voiceKicker: document.getElementById('voiceKicker'),
+        voiceMain: document.getElementById('voiceMain'),
+        voiceSub: document.getElementById('voiceSub'),
+        progressChip: document.getElementById('progressChip'),
+        resultPanel: document.getElementById('resultPanel'),
+        resultIcon: document.getElementById('resultIcon'),
+        resultMain: document.getElementById('resultMain'),
+        resultSub: document.getElementById('resultSub'),
+        rotaryBtn: document.getElementById('rotaryBtn'),
+        rotaryLabels: Array.from(document.querySelectorAll('.rotary-label')),
+        highBtn: document.getElementById('highBtn'),
+        highState: document.getElementById('highState'),
+        doubleFlashBtn: document.getElementById('doubleFlashBtn'),
+        doubleFlashState: document.getElementById('doubleFlashState'),
+        triangleBtn: document.getElementById('triangleBtn'),
+        triangleState: document.getElementById('triangleState'),
+        logText: document.getElementById('logText'),
+        latestScore: document.getElementById('latestScore'),
+        scoreDots: document.getElementById('scoreDots'),
+        resultNote: document.getElementById('resultNote'),
+        historyCount: document.getElementById('historyCount'),
+        historyList: document.getElementById('historyList'),
+        againBtn: document.getElementById('againBtn')
+      };
+
+      let phase = 'idle'; // idle | announcing | active | feedback | results
+      let steps = [];
+      let stepIndex = -1;
+      let examFailure = null;
+      let score = 0;
+      let controlState = { rotary: 0, high: false, doubleFlash: false, triangle: false };
+      let doubleFlashFirstAt = 0;
+      let doubleFlashDone = false;
+      let resetHighOnDoubleFlash = false;
+      let logs = [];
+      let history = loadHistory();
+      let deckState = loadDeckState();
+      let pendingDeckState = null;
+
+      let questionEpoch = 0;
+      let questionDeadline = 0;
+      let rafId = 0;
+      let questionTimeoutId = 0;
+      let feedbackTimeoutId = 0;
+
+      let stepActionCount = 0;
+
+      let voiceToken = 0;
+      let voiceResolve = null;
+      let voiceSafetyTimer = 0;
+      let activeUtterance = null;
+      let primerUtterance = null;
+      let speechPrimed = false;
+
+      const reduceMotion = window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : { matches: false };
+
+      // ---------- Storage ----------
+
+      function loadHistory() {
+        try {
+          const raw = window.localStorage.getItem(HISTORY_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter((item) => {
+              if (!item ||
+                !Number.isInteger(item.score) ||
+                item.score < 0 ||
+                item.score > EXAM_SIZE ||
+                typeof item.finishedAt !== 'string' ||
+                Number.isNaN(Date.parse(item.finishedAt))) {
+                return false;
+              }
+
+              if (item.failed && item.failure !== 'opening' && item.failure !== 'closing') {
+                return false;
+              }
+
+              return true;
+            })
+            .map((item) => ({
+              score: item.score,
+              total: EXAM_SIZE,
+              failed: Boolean(item.failed),
+              failure: item.failed ? item.failure : null,
+              finishedAt: item.finishedAt
+            }))
+            .sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt))
+            .slice(0, HISTORY_LIMIT);
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        } catch (error) {
+          // 本地存储不可用时，仍保留当前页面内的成绩记录。
+        }
+      }
+
+      function loadDeckState() {
+        try {
+          const raw = window.localStorage.getItem(DECK_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          const remaining = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.remaining) ? parsed.remaining : null;
+          if (!remaining) return [];
+
+          const seen = new Set();
+          for (const id of remaining) {
+            if (!RANDOM_QUESTION_BY_ID.has(id) || seen.has(id)) return [];
+            seen.add(id);
+          }
+          return remaining;
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveDeckState(remaining) {
+        try {
+          window.localStorage.setItem(DECK_KEY, JSON.stringify({ remaining }));
+        } catch (error) {
+          // 本地存储不可用时，仍保留当前页面内的抽题进度。
+        }
+      }
+
+      function buildFreshDeck(selectedIds, neededPrefix) {
+        const allIds = RANDOM_QUESTION_IDS;
+        const selected = new Set(selectedIds);
+        let deck = shuffle(allIds);
+
+        const prefixIsClear = () => {
+          for (let i = 0; i < neededPrefix; i += 1) {
+            if (selected.has(deck[i])) return false;
+          }
+          return true;
+        };
+
+        let attempts = 0;
+        while (selected.size > 0 && !prefixIsClear() && attempts < 40) {
+          deck = shuffle(allIds);
+          attempts += 1;
+        }
+
+        // Deterministic fallback: swap conflicting cards out of the needed prefix.
+        if (selected.size > 0 && !prefixIsClear()) {
+          for (let i = 0; i < neededPrefix; i += 1) {
+            if (!selected.has(deck[i])) continue;
+            for (let j = neededPrefix; j < deck.length; j += 1) {
+              if (!selected.has(deck[j])) {
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+                break;
+              }
+            }
+          }
+        }
+
+        return deck;
+      }
+
+      function drawExamQuestions(remaining, count) {
+        const deck = Array.isArray(remaining) ? remaining.slice() : [];
+        const selected = [];
+
+        while (selected.length < count) {
+          if (deck.length === 0) {
+            const needed = count - selected.length;
+            deck.push(...buildFreshDeck(selected.map((question) => question.id), needed));
+          }
+
+          const nextId = deck.shift();
+          const question = RANDOM_QUESTION_BY_ID.get(nextId);
+          if (!question) continue; // 防御损坏的牌堆数据
+          selected.push(question);
+        }
+
+        return { questions: selected, remaining: deck };
+      }
+
+      function formatRecordTime(iso) {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return '';
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+
+      // ---------- Voice ----------
+
+      function makeIcon(name) {
+        return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICONS[name]}"/></svg>`;
+      }
+
+      function canUseSpeech() {
+        return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+      }
+
+      // iPhone Safari only lets speech synthesis run after a user gesture unlocks it.
+      // A silent utterance on the first real touch/click keeps later timer-driven prompts working.
+      function primeSpeech() {
+        if (speechPrimed || !canUseSpeech()) return;
+        speechPrimed = true;
+
+        try {
+          const primer = new SpeechSynthesisUtterance('。');
+          primer.lang = 'zh-CN';
+          primer.volume = 0;
+          primer.rate = 2;
+          primerUtterance = primer;
+          primer.onend = () => {
+            if (primerUtterance === primer) primerUtterance = null;
+          };
+          primer.onerror = () => {
+            if (primerUtterance === primer) primerUtterance = null;
+          };
+          window.speechSynthesis.speak(primer);
+        } catch (error) {
+          speechPrimed = false;
+          primerUtterance = null;
+        }
+      }
+
+      function pickChineseVoice() {
+        if (!canUseSpeech() || typeof window.speechSynthesis.getVoices !== 'function') return null;
+        try {
+          const voices = window.speechSynthesis.getVoices();
+          const chineseVoices = voices.filter((voice) => /^zh/i.test(voice.lang));
+          return chineseVoices.find((voice) => /^zh[-_]CN$/i.test(voice.lang) && voice.localService) ||
+            chineseVoices.find((voice) => voice.localService) ||
+            chineseVoices.find((voice) => /^zh[-_]CN$/i.test(voice.lang)) ||
+            chineseVoices[0] ||
+            null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function stopVoice() {
+        voiceToken += 1;
+        window.clearTimeout(voiceSafetyTimer);
+        voiceSafetyTimer = 0;
+        activeUtterance = null;
+
+        const resolve = voiceResolve;
+        voiceResolve = null;
+
+        try {
+          if (canUseSpeech()) window.speechSynthesis.cancel();
+        } catch (error) {
+          // 忽略系统语音清理异常。
+        }
+
+        if (resolve) resolve('cancelled');
+      }
+
+      function announce(text) {
+        const previousResolve = voiceResolve;
+        const hadActiveSpeech = Boolean(previousResolve);
+
+        voiceToken += 1;
+        const token = voiceToken;
+
+        window.clearTimeout(voiceSafetyTimer);
+        voiceSafetyTimer = 0;
+        voiceResolve = null;
+        activeUtterance = null;
+
+        if (hadActiveSpeech) {
+          try {
+            if (canUseSpeech()) window.speechSynthesis.cancel();
+          } catch (error) {
+            // 忽略系统语音取消异常。
+          }
+          previousResolve('cancelled');
+        }
+
+        return new Promise((resolve) => {
+          voiceResolve = resolve;
+          let finished = false;
+
+          const finish = (reason) => {
+            if (finished || token !== voiceToken) return;
+            finished = true;
+            window.clearTimeout(voiceSafetyTimer);
+            voiceSafetyTimer = 0;
+            activeUtterance = null;
+            if (voiceResolve === resolve) voiceResolve = null;
+            resolve(reason || 'done');
+          };
+
+          const speakNow = () => {
+            if (finished || token !== voiceToken) return;
+
+            window.clearTimeout(voiceSafetyTimer);
+            voiceSafetyTimer = 0;
+
+            if (!canUseSpeech()) {
+              finish('no-tts');
+              return;
+            }
+
+            try {
+              const utterance = new SpeechSynthesisUtterance(text);
+              utterance.lang = 'zh-CN';
+              utterance.rate = 0.95;
+              utterance.pitch = 1;
+              utterance.volume = 1;
+
+              const chineseVoice = pickChineseVoice();
+              if (chineseVoice) utterance.voice = chineseVoice;
+
+              activeUtterance = utterance;
+              utterance.onend = () => finish('end');
+              utterance.onerror = () => finish('error');
+
+              // 系统语音偶尔不触发 onend，兜底让倒计时继续。
+              voiceSafetyTimer = window.setTimeout(() => {
+                if (finished || token !== voiceToken) return;
+                try {
+                  if (canUseSpeech()) window.speechSynthesis.cancel();
+                } catch (error) {
+                  // 忽略系统语音取消异常。
+                }
+                finish('timeout');
+              }, Math.min(8500, 2000 + text.length * 280));
+
+              window.speechSynthesis.speak(utterance);
+            } catch (error) {
+              finish('exception');
+            }
+          };
+
+          if (hadActiveSpeech) {
+            // WebKit 在 cancel 后立刻 speak 偶发吞掉新语句，留一小段间隔。
+            voiceSafetyTimer = window.setTimeout(speakNow, 70);
+          } else {
+            speakNow();
+          }
+        });
+      }
+
+      // ---------- State / rendering ----------
+
+      function isInteractive() {
+        return phase === 'idle' || phase === 'announcing' || phase === 'active';
+      }
+
+      function setControlsEnabled(enabled) {
+        [els.rotaryBtn, els.highBtn, els.doubleFlashBtn, els.triangleBtn].forEach((button) => {
+          button.disabled = !enabled;
+        });
+      }
+
+      function renderControls() {
+        const rotaryKey = ROTARY_STATES[controlState.rotary];
+        const rotaryLabel = ROTARY_LABELS[rotaryKey];
+
+        els.rotaryBtn.dataset.state = rotaryKey;
+        els.rotaryBtn.setAttribute('aria-label', `灯光旋钮，当前${rotaryLabel}，点击切换`);
+
+        els.rotaryLabels.forEach((label) => {
+          const active = label.dataset.rotaryLabel === rotaryKey;
+          label.classList.toggle('is-active', active);
+        });
+
+        els.highBtn.setAttribute('aria-pressed', String(controlState.high));
+        els.highBtn.setAttribute('aria-label', `远光灯，当前${controlState.high ? '开' : '关'}`);
+        els.highState.textContent = controlState.high ? '开' : '关';
+
+        els.doubleFlashBtn.setAttribute('aria-pressed', String(controlState.doubleFlash));
+        let doubleFlashLabel = '双闪，当前关，按两下，间隔至少 1 秒';
+        if (doubleFlashDone) {
+          doubleFlashLabel = '双闪，已完成并自动关闭';
+        } else if (controlState.doubleFlash) {
+          doubleFlashLabel = '双闪，已按下第一下，请间隔 1 秒后再按一次';
+        }
+        els.doubleFlashBtn.setAttribute('aria-label', doubleFlashLabel);
+        els.doubleFlashState.textContent = controlState.doubleFlash ? '开' : '关';
+
+        els.triangleBtn.setAttribute('aria-pressed', String(controlState.triangle));
+        els.triangleBtn.setAttribute('aria-label', `三角指示灯，当前${controlState.triangle ? '开' : '关'}`);
+        els.triangleState.textContent = controlState.triangle ? '开' : '关';
+      }
+
+      function renderLogs() {
+        els.logText.replaceChildren();
+
+        if (!logs.length) {
+          els.logText.classList.add('is-empty');
+          els.logText.textContent = '点击上方灯光按钮，操作会记录在这里。';
+          return;
+        }
+
+        els.logText.classList.remove('is-empty');
+        const visible = logs.slice(-8);
+
+        if (visible.length < logs.length) {
+          const truncated = document.createElement('span');
+          truncated.className = 'log-truncated';
+          truncated.textContent = '… ';
+          els.logText.appendChild(truncated);
+        }
+
+        visible.forEach((entry, index) => {
+          if (index > 0) {
+            const separator = document.createElement('span');
+            separator.className = 'log-sep';
+            separator.textContent = ' → ';
+            els.logText.appendChild(separator);
+          }
+
+          const span = document.createElement('span');
+          span.className = 'log-entry' + (index === visible.length - 1 ? ' is-latest' : '');
+          span.textContent = entry;
+          els.logText.appendChild(span);
+        });
+      }
+
+      function setStartRunning(running) {
+        els.startBtn.disabled = running;
+        els.startBtn.classList.toggle('is-running', running);
+        els.startLabel.textContent = running ? '考试进行中' : '开始考试';
+      }
+
+      function stepProgressText(step) {
+        if (step.type === 'opening') return '开考准备';
+        if (step.type === 'closing') return '考后收尾';
+        return `第 ${step.questionNumber} / ${EXAM_SIZE} 题`;
+      }
+
+      function setVoiceIdle() {
+        els.voicePanel.dataset.state = 'idle';
+        els.voiceKicker.textContent = '语音播报';
+        els.voiceMain.textContent = '科目三灯光模拟';
+        els.voiceSub.textContent = `开考准备 · 随机 ${EXAM_SIZE} 题 · 关灯收尾，限时 ${QUESTION_SECONDS} 秒`;
+        els.progressChip.textContent = `共 ${EXAM_SIZE} 题`;
+      }
+
+      function setVoiceAnnouncing(step) {
+        els.voicePanel.dataset.state = 'announcing';
+        els.voiceKicker.textContent = '语音播报';
+        els.voiceMain.textContent = '正在播报题目…';
+        els.voiceSub.textContent = '请听题并操作灯光，播报结束后开始 5 秒计时。';
+        els.progressChip.textContent = stepProgressText(step);
+      }
+
+      function setVoiceActive(step) {
+        els.voicePanel.dataset.state = 'active';
+        els.voiceKicker.textContent = '语音播报';
+        els.voiceMain.textContent = '请操作灯光';
+        els.voiceSub.textContent = '倒计时结束后显示当前题目与正确答案。';
+        els.progressChip.textContent = stepProgressText(step);
+      }
+
+      function setVoiceFeedback(step, correct) {
+        els.voicePanel.dataset.state = correct ? 'correct' : 'wrong';
+        els.voiceKicker.textContent = '题目与答案';
+        els.voiceMain.textContent = step.scenario;
+        els.voiceSub.textContent = `正确答案：${step.answer}`;
+      }
+
+      function setResultIdle() {
+        els.resultPanel.dataset.result = 'idle';
+        els.resultIcon.innerHTML = makeIcon('radio');
+        els.resultMain.textContent = '等待开始';
+        els.resultSub.textContent = '操作对错会显示在这里';
+      }
+
+      function setResultPending(step) {
+        els.resultPanel.dataset.result = 'pending';
+        els.resultIcon.innerHTML = makeIcon('timer');
+        els.resultMain.textContent = '等待操作';
+
+        if (step.type === 'question') {
+          els.resultSub.textContent = `第 ${step.questionNumber} / ${EXAM_SIZE} 题 · 已得 ${score} 分`;
+        } else if (step.type === 'opening') {
+          els.resultSub.textContent = '开考准备 · 不计分';
+        } else {
+          els.resultSub.textContent = '考后收尾 · 不计分';
+        }
+      }
+
+      function setResultFeedback(step, correct, failureKind) {
+        els.resultPanel.dataset.result = correct ? 'correct' : 'wrong';
+        els.resultIcon.innerHTML = makeIcon(correct ? 'check' : 'close');
+        els.resultMain.textContent = correct ? '操作正确' : '操作错误';
+
+        const failureText = failureKind === 'timeout' ? '超时未操作' : '未正确操作';
+
+        if (step.type === 'question') {
+          els.resultSub.textContent = correct ? '本题得分 +1' : `${failureText} · 本题不得分`;
+        } else if (correct) {
+          els.resultSub.textContent = step.type === 'opening' ? '开考准备，不计分' : '考后收尾，不计分';
+        } else {
+          els.resultSub.textContent = `${failureText} · 考试失败`;
+        }
+      }
+
+      function setCountdownIdle() {
+        els.countdownPanel.dataset.state = 'idle';
+        els.countdownPanel.classList.remove('is-urgent');
+        els.countValue.textContent = '--';
+        els.countUnit.textContent = '';
+        els.countCaption.textContent = '等待开始';
+        els.countBar.style.transform = 'scaleX(0)';
+      }
+
+      function setCountdownWaiting() {
+        els.countdownPanel.dataset.state = 'waiting';
+        els.countdownPanel.classList.remove('is-urgent');
+        els.countValue.textContent = '5.0';
+        els.countUnit.textContent = '秒';
+        els.countCaption.textContent = '播报中';
+        els.countBar.style.transform = 'scaleX(1)';
+      }
+
+      function setCountdownRunning() {
+        els.countdownPanel.dataset.state = 'running';
+        els.countdownPanel.classList.remove('is-urgent');
+        els.countValue.textContent = '5.0';
+        els.countUnit.textContent = '秒';
+        els.countCaption.textContent = '请操作';
+        els.countBar.style.transform = 'scaleX(1)';
+      }
+
+      function setCountdownDone() {
+        els.countdownPanel.dataset.state = 'done';
+        els.countdownPanel.classList.remove('is-urgent');
+        els.countValue.textContent = '0.0';
+        els.countUnit.textContent = '秒';
+        els.countCaption.textContent = '已判定';
+        els.countBar.style.transform = 'scaleX(0)';
+      }
+
+      // ---------- Timers ----------
+
+      function clearQuestionTimers() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        if (questionTimeoutId) {
+          clearTimeout(questionTimeoutId);
+          questionTimeoutId = 0;
+        }
+      }
+
+      function clearFeedbackTimer() {
+        if (feedbackTimeoutId) {
+          clearTimeout(feedbackTimeoutId);
+          feedbackTimeoutId = 0;
+        }
+      }
+
+      function clearAllTimers() {
+        clearQuestionTimers();
+        clearFeedbackTimer();
+      }
+
+      function updateCountdown() {
+        if (phase !== 'active') return;
+
+        const remaining = Math.max(0, questionDeadline - performance.now());
+        const duration = QUESTION_SECONDS * 1000;
+        const display = (Math.ceil(remaining / 100) / 10).toFixed(1);
+        const urgent = remaining > 0 && remaining <= 2000;
+
+        if (els.countValue.textContent !== display) {
+          els.countValue.textContent = display;
+        }
+
+        els.countdownPanel.classList.toggle('is-urgent', urgent);
+        els.countCaption.textContent = urgent ? '抓紧操作' : '请操作';
+        els.countBar.style.transform = `scaleX(${Math.max(0, Math.min(1, remaining / duration))})`;
+
+        if (remaining > 0) {
+          rafId = requestAnimationFrame(updateCountdown);
+        }
+      }
+
+      function startCountdown() {
+        clearQuestionTimers();
+        setCountdownRunning();
+
+        questionDeadline = performance.now() + QUESTION_SECONDS * 1000;
+        updateCountdown();
+        questionTimeoutId = window.setTimeout(finishStep, QUESTION_SECONDS * 1000);
+      }
+
+      // ---------- Scoring ----------
+
+      function isAnswerCorrect(question) {
+        // Every target other than the far-light question itself requires the far light
+        // to be off. This is also what makes the question after a far-light answer fail
+        // unless the user closes it manually or the double-flash reset clears it.
+        const rotary = ROTARY_STATES[controlState.rotary];
+        const highOff = !controlState.high;
+        const triangleOff = !controlState.triangle;
+        const doubleFlashOff = !controlState.doubleFlash;
+
+        switch (question.kind) {
+          case 'opening':
+            return rotary === 'low' && highOff && triangleOff && doubleFlashOff;
+          case 'closing':
+            return rotary === 'off' && highOff && triangleOff && doubleFlashOff;
+          case 'low':
+            return rotary === 'low' && highOff && triangleOff && doubleFlashOff;
+          case 'high':
+            return rotary === 'low' && controlState.high && triangleOff && doubleFlashOff;
+          case 'alternate':
+            return rotary === 'low' && highOff && triangleOff && doubleFlashDone && doubleFlashOff;
+          case 'parking':
+            return rotary === 'position' && highOff && controlState.triangle && doubleFlashOff;
+          default:
+            return false;
+        }
+      }
+
+      // ---------- Exam flow ----------
+
+      function shuffle(items) {
+        const copy = items.slice();
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function startExam() {
+        if (phase !== 'idle') return;
+
+        clearAllTimers();
+        questionEpoch += 1;
+
+        // Draw five unique questions from the rotating deck. The deck keeps a
+        // full 13-question permutation in play, so any five consecutive exams
+        // cover every random question at least once.
+        const drawn = drawExamQuestions(deckState, EXAM_SIZE);
+        pendingDeckState = drawn.remaining;
+        const randomQuestions = drawn.questions.map((question, index) => ({
+          ...question,
+          type: 'question',
+          questionNumber: index + 1
+        }));
+
+        steps = [OPENING_STEP, ...randomQuestions, CLOSING_STEP];
+        stepIndex = 0;
+        examFailure = null;
+        score = 0;
+        logs = [];
+        controlState = { rotary: 0, high: false, doubleFlash: false, triangle: false };
+        doubleFlashFirstAt = 0;
+        doubleFlashDone = false;
+        resetHighOnDoubleFlash = false;
+
+        setStartRunning(true);
+        setControlsEnabled(true);
+        renderControls();
+        renderLogs();
+        startStep(0);
+      }
+
+      function startStep(index) {
+        clearQuestionTimers();
+        clearFeedbackTimer();
+
+        const step = steps[index];
+        if (!step) {
+          finishExam();
+          return;
+        }
+
+        stepIndex = index;
+        stepActionCount = 0;
+        doubleFlashFirstAt = 0;
+        doubleFlashDone = false;
+        controlState.doubleFlash = false;
+
+        const previousStep = index > 0 ? steps[index - 1] : null;
+        resetHighOnDoubleFlash = Boolean(previousStep && previousStep.type === 'question' && previousStep.kind === 'high');
+
+        logs = [];
+        phase = 'announcing';
+
+        const epoch = ++questionEpoch;
+
+        setControlsEnabled(true);
+        renderControls();
+        renderLogs();
+        setResultPending(step);
+        setVoiceAnnouncing(step);
+        setCountdownWaiting();
+
+        announce(step.scenario).then((reason) => {
+          if (epoch !== questionEpoch || phase !== 'announcing') return;
+          if (reason === 'cancelled') return;
+
+          phase = 'active';
+          setVoiceActive(step);
+          startCountdown();
+        });
+      }
+
+      function finishStep() {
+        if (phase !== 'active') return;
+
+        clearQuestionTimers();
+        phase = 'feedback';
+
+        const step = steps[stepIndex];
+        const correct = isAnswerCorrect(step);
+        let failedGate = false;
+        let failureKind = null;
+
+        if (!correct) {
+          failureKind = stepActionCount === 0 ? 'timeout' : 'incorrect';
+        }
+
+        if (step.type === 'question') {
+          if (correct) score += 1;
+        } else if (!correct) {
+          failedGate = true;
+          examFailure = step.type;
+        }
+
+        setControlsEnabled(false);
+        setCountdownDone();
+        setVoiceFeedback(step, correct);
+        setResultFeedback(step, correct, failureKind);
+
+        if (failureKind) {
+          announce(failureKind === 'timeout' ? '超时未操作' : '未正确操作');
+        }
+
+        const epoch = questionEpoch;
+        feedbackTimeoutId = window.setTimeout(() => {
+          feedbackTimeoutId = 0;
+          if (phase !== 'feedback' || epoch !== questionEpoch) return;
+
+          if (failedGate || stepIndex + 1 >= steps.length) {
+            finishExam();
+          } else {
+            startStep(stepIndex + 1);
+          }
+        }, FEEDBACK_MS);
+      }
+
+      function finishExam() {
+        if (phase === 'results') return;
+
+        clearAllTimers();
+        stopVoice();
+        questionEpoch += 1;
+        phase = 'results';
+
+        setControlsEnabled(false);
+
+        const failed = Boolean(examFailure);
+        const record = {
+          score,
+          total: EXAM_SIZE,
+          failed,
+          failure: failed ? examFailure : null,
+          finishedAt: new Date().toISOString()
+        };
+
+        history.unshift(record);
+        if (history.length > HISTORY_LIMIT) {
+          history = history.slice(0, HISTORY_LIMIT);
+        }
+        saveHistory();
+
+        if (pendingDeckState) {
+          deckState = pendingDeckState.slice();
+          saveDeckState(deckState);
+          pendingDeckState = null;
+        }
+
+        renderResults(record);
+
+        els.examScreen.hidden = true;
+        els.pageHint.hidden = true;
+        els.resultScreen.hidden = false;
+        els.page.dataset.view = 'results';
+
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        els.againBtn.focus({ preventScroll: true });
+      }
+
+      function failureReasonText(failure) {
+        if (failure === 'opening') return '未在 5 秒内正确开启前照灯';
+        if (failure === 'closing') return '未在 5 秒内关闭所有灯光';
+        return '未通过考试';
+      }
+
+      function renderResults(record) {
+        const failed = Boolean(record.failed);
+        els.resultScreen.dataset.outcome = failed ? 'failed' : 'completed';
+        els.resultTitle.textContent = failed ? '考试失败' : '考试成绩';
+
+        if (failed) {
+          els.failureReason.textContent = failureReasonText(record.failure);
+          els.failureDetail.textContent = record.failure === 'closing'
+            ? `随机题得分 ${record.score} / ${EXAM_SIZE}，但收尾未完成。`
+            : '随机 5 题尚未开始。';
+        } else {
+          els.latestScore.textContent = String(record.score);
+          els.resultNote.textContent = `共 ${EXAM_SIZE} 题 · 每题 1 分`;
+
+          els.scoreDots.replaceChildren();
+          for (let i = 0; i < EXAM_SIZE; i += 1) {
+            const dot = document.createElement('span');
+            dot.className = 'score-dot' + (i < record.score ? ' is-filled' : '');
+            els.scoreDots.appendChild(dot);
+          }
+        }
+
+        els.historyCount.textContent = `共 ${history.length} 次`;
+        els.historyList.replaceChildren();
+
+        if (!history.length) {
+          const empty = document.createElement('li');
+          empty.className = 'history-empty';
+          empty.textContent = '还没有成绩记录。';
+          els.historyList.appendChild(empty);
+          return;
+        }
+
+        history.forEach((item, index) => {
+          const rowFailed = Boolean(item.failed);
+          const row = document.createElement('li');
+          row.className = 'history-item' + (index === 0 ? ' is-current' : '');
+          row.dataset.band = rowFailed
+            ? 'failed'
+            : item.score === EXAM_SIZE
+              ? 'full'
+              : item.score === 0
+                ? 'zero'
+                : 'partial';
+
+          const rank = document.createElement('span');
+          rank.className = 'history-rank';
+          rank.textContent = `${index + 1}、`;
+
+          const value = document.createElement('span');
+          value.className = 'history-score';
+          value.textContent = rowFailed ? '不合格' : `${item.score} 分`;
+          if (rowFailed) row.title = failureReasonText(item.failure);
+
+          row.appendChild(rank);
+          row.appendChild(value);
+
+          if (index === 0) {
+            const tag = document.createElement('span');
+            tag.className = 'history-tag';
+            tag.textContent = '本次';
+            row.appendChild(tag);
+          }
+
+          const time = document.createElement('time');
+          time.className = 'history-time';
+          time.dateTime = item.finishedAt;
+          time.textContent = formatRecordTime(item.finishedAt);
+          row.appendChild(time);
+
+          els.historyList.appendChild(row);
+        });
+
+        els.historyList.scrollTop = 0;
+      }
+
+      function resetToIdle(focusStart) {
+        stopVoice();
+        clearAllTimers();
+        questionEpoch += 1;
+
+        phase = 'idle';
+        steps = [];
+        stepIndex = -1;
+        pendingDeckState = null;
+        examFailure = null;
+        score = 0;
+        stepActionCount = 0;
+        logs = [];
+        controlState = { rotary: 0, high: false, doubleFlash: false, triangle: false };
+        doubleFlashFirstAt = 0;
+        doubleFlashDone = false;
+        resetHighOnDoubleFlash = false;
+
+        els.resultScreen.hidden = true;
+        els.resultScreen.dataset.outcome = 'completed';
+        els.examScreen.hidden = false;
+        els.pageHint.hidden = false;
+        els.page.dataset.view = 'exam';
+        els.resultTitle.textContent = '考试成绩';
+
+        setStartRunning(false);
+        setControlsEnabled(true);
+        renderControls();
+        renderLogs();
+        setVoiceIdle();
+        setResultIdle();
+        setCountdownIdle();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+
+        if (focusStart) {
+          els.startBtn.focus({ preventScroll: true });
+        }
+      }
+
+      // ---------- User operations ----------
+
+      function afterControlChange() {
+        renderControls();
+        renderLogs();
+      }
+
+      function handleRotary() {
+        if (!isInteractive()) return;
+
+        if (phase === 'announcing' || phase === 'active') stepActionCount += 1;
+
+        const before = ROTARY_LABELS[ROTARY_STATES[controlState.rotary]];
+        controlState.rotary = (controlState.rotary + 1) % ROTARY_STATES.length;
+        const after = ROTARY_LABELS[ROTARY_STATES[controlState.rotary]];
+        logs.push(`灯光旋钮：${before} → ${after}`);
+
+        afterControlChange();
+      }
+
+      function handleHighBeam() {
+        if (!isInteractive()) return;
+
+        if (phase === 'announcing' || phase === 'active') stepActionCount += 1;
+
+        controlState.high = !controlState.high;
+        logs.push(`远光灯：${controlState.high ? '开启' : '关闭'}`);
+
+        afterControlChange();
+      }
+
+      function handleDoubleFlash() {
+        if (!isInteractive()) return;
+
+        if (phase === 'announcing' || phase === 'active') stepActionCount += 1;
+
+        let resetHigh = false;
+        if (resetHighOnDoubleFlash && controlState.high) {
+          controlState.high = false;
+          resetHigh = true;
+        }
+
+        if (doubleFlashDone) {
+          if (resetHigh) {
+            logs.push('远光灯：自动复位（关闭）');
+            afterControlChange();
+          }
+          return;
+        }
+
+        const now = performance.now();
+
+        if (!controlState.doubleFlash) {
+          controlState.doubleFlash = true;
+          doubleFlashFirstAt = now;
+          logs.push('双闪：第 1 下（间隔 1 秒再按）');
+        } else if (now - doubleFlashFirstAt < DOUBLE_FLASH_INTERVAL_MS) {
+          logs.push('双闪：间隔不足 1 秒');
+        } else {
+          controlState.doubleFlash = false;
+          doubleFlashDone = true;
+          logs.push('双闪：第 2 下（自动关闭）');
+        }
+
+        if (resetHigh) {
+          logs.push('远光灯：自动复位（关闭）');
+        }
+
+        afterControlChange();
+      }
+
+      function handleTriangle() {
+        if (!isInteractive()) return;
+
+        if (phase === 'announcing' || phase === 'active') stepActionCount += 1;
+
+        controlState.triangle = !controlState.triangle;
+        logs.push(`三角指示灯：${controlState.triangle ? '开启' : '关闭'}`);
+
+        afterControlChange();
+      }
+
+      // ---------- Ripple ----------
+
+      function initRipples() {
+        if (reduceMotion.matches) return;
+
+        document.querySelectorAll('.has-ripple').forEach((button) => {
+          button.addEventListener('pointerdown', (event) => {
+            if (button.disabled || event.button !== 0) return;
+
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height) * 2.2;
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            ripple.style.width = `${size}px`;
+            ripple.style.height = `${size}px`;
+            ripple.style.left = `${event.clientX - rect.left}px`;
+            ripple.style.top = `${event.clientY - rect.top}px`;
+
+            button.appendChild(ripple);
+            ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+          });
+        });
+      }
+
+      // ---------- Events / init ----------
+
+      // iOS Safari unlocks speech synthesis from a real gesture. Prime it once,
+      // before the opening prompt is queued.
+      document.addEventListener('touchend', primeSpeech, { once: true, capture: true, passive: true });
+      document.addEventListener('click', primeSpeech, { once: true, capture: true });
+
+      els.startBtn.addEventListener('click', () => {
+        if (phase !== 'idle') return;
+        primeSpeech();
+        startExam();
+      });
+
+      els.againBtn.addEventListener('click', () => {
+        if (phase === 'results') resetToIdle(true);
+      });
+
+      els.rotaryBtn.addEventListener('click', handleRotary);
+
+      els.highBtn.addEventListener('click', handleHighBeam);
+
+      els.doubleFlashBtn.addEventListener('click', handleDoubleFlash);
+      els.triangleBtn.addEventListener('click', handleTriangle);
+
+      initRipples();
+      resetToIdle(false);
+    })();
+  </script>
+</body>
+</html>
