@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0f1416">
   <meta name="color-scheme" content="dark">
   <title>科目三 · 灯光模拟练习</title>
@@ -63,11 +63,15 @@
     *::before,
     *::after {
       box-sizing: border-box;
+      /* Disable double-tap zoom on every element, not just buttons. */
+      touch-action: manipulation;
     }
 
     html {
       color-scheme: dark;
       -webkit-text-size-adjust: 100%;
+      /* Allow vertical scrolling, but no pinch zoom or double-tap zoom. */
+      touch-action: pan-y;
     }
 
     body {
@@ -83,6 +87,7 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      touch-action: pan-y;
     }
 
     button {
@@ -1767,6 +1772,15 @@
   <script>
     (() => {
       'use strict';
+
+      // Keep touch gestures from zooming the page: iOS Safari ignores
+      // user-scalable=no and can still fire gesture events for pinch zoom.
+      ['gesturestart', 'gesturechange'].forEach((eventName) => {
+        document.addEventListener(eventName, (event) => event.preventDefault(), { passive: false });
+      });
+      document.addEventListener('touchmove', (event) => {
+        if (event.touches.length > 1) event.preventDefault();
+      }, { passive: false });
 
       const ROTARY_STATES = ['off', 'position', 'low', 'position'];
       const ROTARY_LABELS = {
