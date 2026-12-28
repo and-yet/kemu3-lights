@@ -1759,7 +1759,8 @@
     <p class="page-hint" id="pageHint">
       <span><strong>旋钮循环</strong>：关灯 → 示廓灯 → 近光灯 → 示廓灯 → 关灯；<strong>远近光交替</strong>：在近光灯位置，双闪按钮间隔至少 1 秒按两下。</span>
       <span><strong>规则</strong>：开考前「请开启前照灯」和随机 5 题后的「请关闭所有灯光」不计分，但 5 秒内未完成即考试失败；随机 5 题每题 1 分。</span>
-      <span><strong>操作</strong>：上一题是远光题时，下一题未关远光判错；点双闪可顺带复位，也可手动关。双闪需间隔至少 1 秒按两下，按完自动关闭；三角指示灯独立，临时停车需打开。语音由系统内置语音播报。</span>
+      <span><strong>远光/双闪</strong>：上一题是远光题时，下一题未关远光判错；双闪需间隔至少 1 秒按两下，按完自动关闭；三角指示灯独立，临时停车需打开。</span>
+      <span><strong>近光灯题</strong>：过程中点双闪、开远光、开三角指示灯，或从近光转回示廓灯，均判错（走到近光必经的示廓灯不算）。近光灯题里双闪复位无效，需手动关远光。语音由系统内置语音播报。</span>
     </p>
   </div>
 
@@ -1874,6 +1875,7 @@
       let doubleFlashFirstAt = 0;
       let doubleFlashDone = false;
       let resetHighOnDoubleFlash = false;
+      let lowBeamMistakes = { doubleFlash: false, highOn: false, triangleOn: false, knobToPosition: false };
       let logs = [];
       let history = loadHistory();
       let deckState = loadDeckState();
@@ -2438,8 +2440,9 @@
 
       function isAnswerCorrect(question) {
         // Every target other than the far-light question itself requires the far light
-        // to be off. This is also what makes the question after a far-light answer fail
-        // unless the user closes it manually or the double-flash reset clears it.
+        // to be off. Low-beam questions additionally reject transient wrong actions
+        // recorded while answering (double flash, high beam on, position lights from
+        // near light, or triangle indicator on).
         const rotary = ROTARY_STATES[controlState.rotary];
         const highOff = !controlState.high;
         const triangleOff = !controlState.triangle;
@@ -2451,7 +2454,11 @@
           case 'closing':
             return rotary === 'off' && highOff && triangleOff && doubleFlashOff;
           case 'low':
-            return rotary === 'low' && highOff && triangleOff && doubleFlashOff;
+            return rotary === 'low' && highOff && triangleOff && doubleFlashOff &&
+              !lowBeamMistakes.doubleFlash &&
+              !lowBeamMistakes.highOn &&
+              !lowBeamMistakes.triangleOn &&
+              !lowBeamMistakes.knobToPosition;
           case 'high':
             return rotary === 'low' && controlState.high && triangleOff && doubleFlashOff;
           case 'alternate':
@@ -2523,6 +2530,7 @@
         doubleFlashFirstAt = 0;
         doubleFlashDone = false;
         controlState.doubleFlash = false;
+        lowBeamMistakes = { doubleFlash: false, highOn: false, triangleOn: false, knobToPosition: false };
 
         const previousStep = index > 0 ? steps[index - 1] : null;
         resetHighOnDoubleFlash = Boolean(previousStep && previousStep.type === 'question' && previousStep.kind === 'high');
@@ -2734,6 +2742,7 @@
         doubleFlashFirstAt = 0;
         doubleFlashDone = false;
         resetHighOnDoubleFlash = false;
+        lowBeamMistakes = { doubleFlash: false, highOn: false, triangleOn: false, knobToPosition: false };
 
         els.resultScreen.hidden = true;
         els.resultScreen.dataset.outcome = 'completed';
@@ -2766,11 +2775,17 @@
       function handleRotary() {
         if (!isInteractive()) return;
 
-        if (phase === 'announcing' || phase === 'active') stepActionCount += 1;
+        const interactive = phase === 'announcing' || phase === 'active';
+        if (interactive) stepActionCount += 1;
 
-        const before = ROTARY_LABELS[ROTARY_STATES[controlState.rotary]];
+        const beforeState = ROTARY_STATES[controlState.rotary];
+        const before = ROTARY_LABELS[beforeState];
         controlState.rotary = (controlState.rotary + 1) % ROTARY_STATES.length;
-        const after = ROTARY_LABELS[ROTARY_STATES[controlState.rotary]];
+        const afterState = ROTARY_STATES[controlState.rotary];
+        const after = ROTARY_LABELS[afterState];
+        if (interactive && beforeState === 'low' && afterState === 'position') {
+          lowBeamMistakes.knobToPosition = true;
+        }
         logs.push(`灯光旋钮：${before} → ${after}`);
 
         afterControlChange();
@@ -2779,9 +2794,14 @@
       function handleHighBeam() {
         if (!isInteractive()) return;
 
-        if (phase === 'announcing' || phase === 'active') stepActionCount += 1;
+        const interactive = phase === 'announcing' || phase === 'active';
+        if (interactive) stepActionCount += 1;
 
-        controlState.high = !controlState.high;
+        const wasHigh = controlState.high;
+        controlState.high = !wasHigh;
+        if (interactive && !wasHigh && controlState.high) {
+          lowBeamMistakes.highOn = true;
+        }
         logs.push(`远光灯：${controlState.high ? '开启' : '关闭'}`);
 
         afterControlChange();
@@ -2790,7 +2810,11 @@
       function handleDoubleFlash() {
         if (!isInteractive()) return;
 
-        if (phase === 'announcing' || phase === 'active') stepActionCount += 1;
+        const interactive = phase === 'announcing' || phase === 'active';
+        if (interactive) {
+          stepActionCount += 1;
+          lowBeamMistakes.doubleFlash = true;
+        }
 
         let resetHigh = false;
         if (resetHighOnDoubleFlash && controlState.high) {
@@ -2830,9 +2854,14 @@
       function handleTriangle() {
         if (!isInteractive()) return;
 
-        if (phase === 'announcing' || phase === 'active') stepActionCount += 1;
+        const interactive = phase === 'announcing' || phase === 'active';
+        if (interactive) stepActionCount += 1;
 
-        controlState.triangle = !controlState.triangle;
+        const wasTriangle = controlState.triangle;
+        controlState.triangle = !wasTriangle;
+        if (interactive && !wasTriangle && controlState.triangle) {
+          lowBeamMistakes.triangleOn = true;
+        }
         logs.push(`三角指示灯：${controlState.triangle ? '开启' : '关闭'}`);
 
         afterControlChange();
